@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--vi2);outline-of
     <button class="searchbar" id="goSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Cari lagu, penyanyi, playlist…</button>
     <div class="lbl">Untukmu</div>
     <div class="hs" id="categoryGrid"></div>
-    <div class="lbl">Terakhir diputar</div>
+    <div class="lbl" id="recentLabel">Terakhir diputar</div>
     <div id="recentList"></div>
     <div class="lbl" id="queueHeaderLabel">Antrean selanjutnya</div>
     <div id="queueList"></div>
@@ -306,7 +306,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--vi2);outline-of
 
 <script>
 const $=id=>document.getElementById(id);
-const P={note:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',heart:'<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>',moon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',plus:'<path d="M12 5v14M5 12h14"/>',dots:'<circle cx="12" cy="5" r="2" stroke="none"/><circle cx="12" cy="12" r="2" stroke="none"/><circle cx="12" cy="19" r="2" stroke="none"/>'};
+const P={note:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',heart:'<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/>',moon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',plus:'<path d="M12 5v14M5 12h14"/>',dots:'<circle cx="12" cy="5" r="2" stroke="none"/><circle cx="12" cy="12" r="2" stroke="none"/><circle cx="12" cy="19" r="2" stroke="none"/>',cup:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>'};
 const I=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${P[k]}</svg>`;
 const J=(k,d)=>JSON.parse(localStorage.getItem(k)||d), SV=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const LS_PL='ma_playlists',LS_PLAYS='ma_plays',LS_REC='ma_recent',LS_FAV='ma_fav';
@@ -326,7 +326,12 @@ let songs=rawFiles.map((f,i)=>{const c=f.replace(/\.mp3$/i,''),p=c.split(' - ');
   return{id:'git_'+i,title:(p[0]||c).trim(),artist:p.slice(1).join(' - ').trim()||'Unknown Artist',
   url:'https://raw.githubusercontent.com/alhawari17/Musik/main/'+encodeURIComponent(f),plays:playCounts['git_'+i]||0}});
 songs.sort((a,b)=>a.title.localeCompare(b.title,'id',{sensitivity:'base'}));
-const byId=id=>songs.find(s=>s.id===id);
+// Playlist bawaan "Santai Sejenak" (lagu eksklusif, tidak ada di Semua Lagu)
+const santaiFiles=["Adu Rayu - Cover AdityaBR.mp3","Double Take - Dhruv.mp3","Firasat - Cover AdityaBR.mp3","Heartbreak Anniversary - Giveon.mp3","I Think They Call This Love - Matthew Ifield.mp3","Kill Bill - SZA.mp3","Lebih Indah - Cover AdityaBR.mp3","So Easy (To Fall in Love) - Cover Alex Marodi.mp3","Somebody's Pleasure - Aziz Hedra (Extended Version).mp3","Stuck with U - Ariana Grande feat Justin Bieber.mp3"];
+const santai=santaiFiles.map((f,i)=>{const c=f.replace(/\.mp3$/i,''),p=c.split(' - ');
+  return{id:'st_'+i,title:(p[0]||c).trim(),artist:p.slice(1).join(' - ').trim()||'Unknown Artist',
+  url:'https://raw.githubusercontent.com/alhawari17/Musik/main/'+encodeURIComponent(f),plays:playCounts['st_'+i]||0}});
+const byId=id=>songs.find(s=>s.id===id)||santai.find(s=>s.id===id);
 const G=['linear-gradient(135deg,#9D82F5,#C9A8FF)','linear-gradient(135deg,#F4A6E0,#C9A8FF)','linear-gradient(135deg,#8FB4FF,#C0A8FF)','linear-gradient(135deg,#FFB8D6,#F4A6E6)','linear-gradient(135deg,#6E5BD6,#9D82F5)','linear-gradient(135deg,#7FC9F5,#A9A2FF)'];
 const gr=id=>G[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%G.length];
 const esc=t=>(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -339,6 +344,7 @@ const currentSong=()=>queue[currentIndex];
 const shuffleArray=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function activeList(){
   if(currentCategoryName==='Semua Lagu')return songs;
+  if(currentCategoryName==='Santai Sejenak')return santai;
   if(currentCategoryName==='Lagu Disukai')return favs.map(byId).filter(Boolean);
   const p=playlists.find(x=>x.name===currentCategoryName);
   return p?p.songIds.map(byId).filter(Boolean):songs;
@@ -347,7 +353,7 @@ function setQueueSource(list,name,autoPlay){
   queue=shuffleOn?shuffleArray(list):[...list];currentIndex=0;currentCategoryName=name;
   $('activeCategoryLabel').textContent=name;
   $('queueHeaderLabel').textContent='Antrean selanjutnya · '+name;
-  renderCategoryCards();
+  renderCategoryCards();renderRecent();
   if(autoPlay&&queue.length)loadCurrent(true);else{renderNowPlaying();renderQueue()}
 }
 function playSongById(id,list,name){
@@ -445,12 +451,15 @@ function renderQueue(){
   el.innerHTML=up.map(s=>songRow(s,false)).join('');bindRows(el,queue,currentCategoryName);
 }
 function renderRecent(){
+  const show=currentCategoryName==='Semua Lagu';
+  $('recentLabel').style.display=$('recentList').style.display=show?'':'none';
+  if(!show)return;
   const el=$('recentList'),list=recent.map(byId).filter(Boolean).slice(0,5);
   if(!list.length){el.innerHTML=emptyHint('Belum ada lagu yang diputar. Mulai dari “Untukmu”');return}
   el.innerHTML=list.map(s=>songRow(s,currentSong()?.id===s.id)).join('');bindRows(el,list,'Terakhir diputar');
 }
 function renderCategoryCards(){
-  const cats=[{name:'Semua Lagu',tag:'Playlist',count:songs.length,bg:G[0],ic:I('moon')}];
+  const cats=[{name:'Semua Lagu',tag:'Playlist',count:songs.length,bg:G[0],ic:I('moon')},{name:'Santai Sejenak',tag:'Playlist',count:santai.length,bg:G[5],ic:I('cup')}];
   cats.push({name:'Lagu Disukai',tag:'Favorit',count:favs.filter(byId).length,bg:G[1],ic:I('heart','f')});
   playlists.forEach((p,i)=>cats.push({name:p.name,tag:'Playlist',count:p.songIds.length,bg:G[(i+2)%G.length],ic:I('note')}));
   $('categoryGrid').innerHTML=cats.map((c,i)=>`<button class="pcard ${c.name===currentCategoryName?'on':''}" data-i="${i}"><div class="art" style="background:${c.bg}">${c.ic}</div><b>${esc(c.name)}</b><i>${c.count} lagu</i></button>`).join('');
@@ -459,6 +468,7 @@ function renderCategoryCards(){
 function selectCategory(name){
   let list;
   if(name==='Semua Lagu')list=songs;
+  else if(name==='Santai Sejenak')list=santai;
   else if(name==='Lagu Disukai')list=favs.map(byId).filter(Boolean);
   else{const p=playlists.find(x=>x.name===name);list=p?p.songIds.map(byId).filter(Boolean):[]}
   if(!list.length){toast('Daftar ini masih kosong. Tambahkan lagu dari Jelajahi.');return}
