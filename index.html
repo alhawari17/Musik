@@ -321,16 +321,18 @@ const rawFiles=[
 "Masa ini Nanti dan Masa Indah Lainnya - Nuca.mp3","Nuh - Teruntuk Mia.mp3","One In A Million - NeYo - (Reggea Version).mp3","Putri Iklan - Keljo.mp3",
 "Risk It All - Bruno Mars.mp3","Senja Sudut Kota - Samuel Cipta.mp3","Shape of My Heart - Backstreet Boys.mp3","So Easy (To Fall In Love) - Olivia Dean.mp3",
 "Teh Hijau - Tulus.mp3","The Fate of Ophelia - Taylor Swift.mp3","The One That Got Away - Katy Perry.mp3","Too Good At Goodbyes - Sam Smith.mp3",
-"The Cure - Olivia Rodrigo.mp3","Sebatas Mimpi - Angie Carvalho feat Yovie Widianto.mp3","Semoga Nanti - Aruma.mp3","Amnesia - Al Ghazali.mp3","Salah Apa Aku - Fajar Noor.mp3"];
+"The Cure - Olivia Rodrigo.mp3","Sebatas Mimpi - Angie Carvalho feat Yovie Widianto.mp3","Semoga Nanti - Aruma.mp3","Amnesia - Al Ghazali.mp3","Salah Apa Aku - Fajar Noor.mp3",
+"Memaksa Waktu - Troy Kholagi.mp3","Sabda Cinta - Budi Doremi.mp3","Great Expectation - Sienna Spiro.mp3"];
 let songs=rawFiles.map((f,i)=>{const c=f.replace(/\.mp3$/i,''),p=c.split(' - ');
   return{id:'git_'+i,title:(p[0]||c).trim(),artist:p.slice(1).join(' - ').trim()||'Unknown Artist',
   url:'https://raw.githubusercontent.com/alhawari17/Musik/main/'+encodeURIComponent(f),plays:playCounts['git_'+i]||0}});
 songs.sort((a,b)=>a.title.localeCompare(b.title,'id',{sensitivity:'base'}));
-// Playlist bawaan "Santai Sejenak" (lagu eksklusif, tidak ada di Semua Lagu)
+// Playlist bawaan "Santai Sejenak" (lagunya juga masuk ke Semua Lagu)
 const santaiFiles=["Adu Rayu - Cover AdityaBR.mp3","Double Take - Dhruv.mp3","Firasat - Cover AdityaBR.mp3","Heartbreak Anniversary - Giveon.mp3","I Think They Call This Love - Matthew Ifield.mp3","Kill Bill - SZA.mp3","Lebih Indah - Cover AdityaBR.mp3","So Easy (To Fall in Love) - Cover Alex Marodi.mp3","Somebody's Pleasure - Aziz Hedra (Extended Version).mp3","Stuck with U - Ariana Grande feat Justin Bieber.mp3"];
 const santai=santaiFiles.map((f,i)=>{const c=f.replace(/\.mp3$/i,''),p=c.split(' - ');
   return{id:'st_'+i,title:(p[0]||c).trim(),artist:p.slice(1).join(' - ').trim()||'Unknown Artist',
   url:'https://raw.githubusercontent.com/alhawari17/Musik/main/'+encodeURIComponent(f),plays:playCounts['st_'+i]||0}});
+songs.push(...santai);songs.sort((a,b)=>a.title.localeCompare(b.title,'id',{sensitivity:'base'}));
 const byId=id=>songs.find(s=>s.id===id)||santai.find(s=>s.id===id);
 const G=['linear-gradient(135deg,#9D82F5,#C9A8FF)','linear-gradient(135deg,#F4A6E0,#C9A8FF)','linear-gradient(135deg,#8FB4FF,#C0A8FF)','linear-gradient(135deg,#FFB8D6,#F4A6E6)','linear-gradient(135deg,#6E5BD6,#9D82F5)','linear-gradient(135deg,#7FC9F5,#A9A2FF)'];
 const gr=id=>G[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%G.length];
